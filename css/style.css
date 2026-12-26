@@ -29,7 +29,7 @@ body.text-lg { font-size: 18px; }
 }
 #gameCanvas {
   width: 100%; height: 100%; max-width: 100vw; max-height: 100vh;
-  object-fit: contain; display: block;
+  display: block;
 }
 
 .overlay-screen {
