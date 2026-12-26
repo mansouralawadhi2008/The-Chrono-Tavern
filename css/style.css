@@ -152,6 +152,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Controls */
 #controlsLayer {
+  direction: ltr;
   position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 25;
   display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none;
 }

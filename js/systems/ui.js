@@ -173,7 +173,7 @@
         el('endingModal').classList.add('hidden');
         CT.State.get().player.mapId = 'tavern';
         CT.State.get().player.x = 480;
-        CT.State.get().player.y = 320;
+        CT.State.get().player.y = 372;
         if (CT.Combat) CT.Combat.enemies = [];
         if (CT.Audio) CT.Audio.playTrack('tavern');
       };

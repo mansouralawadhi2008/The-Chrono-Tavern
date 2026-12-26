@@ -238,7 +238,7 @@
       s.player.pulse = s.player.maxPulse;
       s.player.mapId = 'tavern';
       s.player.x = 480;
-      s.player.y = 320;
+      s.player.y = 372;
       this.enemies = [];
       if (CT.Audio) CT.Audio.playTrack('tavern');
       if (CT.Save) CT.Save.save();

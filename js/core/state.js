@@ -33,7 +33,7 @@
       player: {
         mapId: 'tavern',
         x: 480,
-        y: 320,
+        y: 372,
         dir: 'down',
         hp: CT.CONFIG.BASE_PLAYER_HP,
         maxHp: CT.CONFIG.BASE_PLAYER_HP,

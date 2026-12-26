@@ -31,6 +31,27 @@
     return (dx * dx + dy * dy) < (r * r);
   }
 
+  
+  function ensurePlayerNotStuck(map, pl) {
+    if (!map || !map.walls) return;
+    const r = 14;
+    const isHit = (px, py) => map.walls.some((w) => rectOverlap(px, py, r, w));
+    if (!isHit(pl.x, pl.y)) return;
+    // Search outward in rings for nearest clear position
+    for (let dist = 8; dist <= 160; dist += 8) {
+      const dirs = [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]];
+      for (const [dx, dy] of dirs) {
+        const tx = Math.max(48, Math.min(912, pl.x + dx * dist));
+        const ty = Math.max(48, Math.min(492, pl.y + dy * dist));
+        if (!isHit(tx, ty)) {
+          pl.x = tx;
+          pl.y = ty;
+          return;
+        }
+      }
+    }
+  }
+
   CT.Main = {
     init() {
       CT.State.init();
@@ -103,7 +124,7 @@
         CT.State.reset();
         CT.State.get().started = true;
         document.getElementById('titleScreen').classList.add('hidden');
-        this.travelTo('tavern', 480, 320);
+        this.travelTo('tavern', 480, 372);
         CT.Cutscene.play('S001');
         running = true;
       };
@@ -157,6 +178,7 @@
       s.player.mapId = mapId;
       s.player.x = x;
       s.player.y = y;
+      ensurePlayerNotStuck(map, s.player);
       CT.State.addRegionNote(mapId, `زرتَ ${map.ar}.`, `Visited ${map.en}.`);
       CT.Combat.spawnForMap(map);
       if (CT.Audio) {
@@ -176,6 +198,7 @@
 
       const map = CT.DATA.MAPS[s.player.mapId];
       if (!map) return;
+      ensurePlayerNotStuck(map, s.player);
 
       const pl = s.player;
       const mv = CT.Input.getMoveVector();
