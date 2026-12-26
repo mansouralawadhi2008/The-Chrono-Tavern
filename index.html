@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1322">
+  <title>نُزل المسافرين عبر الزمن | The Chrono-Tavern</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/mobile.css">
+</head>
+<body>
+  <!-- Mandatory Browser PWA Pre-Entry Install Gate -->
+  <div id="pwaGate" class="overlay-screen pwa-gate">
+    <div class="panel-card pwa-card">
+      <img src="./icons/icon-192.png" alt="The Chrono-Tavern" class="pwa-icon">
+      <h1 data-i18n="installGateTitle">ثبّت نُزل المسافرين عبر الزمن</h1>
+      <p data-i18n="installGateDesc">العب بدون إنترنت وبشاشة كاملة وأداء أفضل على الجوال والكمبيوتر.</p>
+      <p id="pwaHintText" class="pwa-hint"></p>
+      <div class="btn-row">
+        <button id="pwaInstallNowBtn" class="btn-gold hidden" data-i18n="installNow">تثبيت الآن</button>
+        <button id="pwaSkipBtn" class="btn-primary" data-i18n="skipBrowser">متابعة في المتصفح</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title Screen -->
+  <div id="titleScreen" class="overlay-screen title-screen">
+    <div class="panel-card title-card">
+      <div class="title-emblem">⏳</div>
+      <h1 data-i18n="gameTitle">نُزل المسافرين عبر الزمن</h1>
+      <h2 data-i18n="gameSubtitle">The Chrono-Tavern</h2>
+      <div class="btn-col">
+        <button id="btnNewGame" class="btn-gold btn-lg" data-i18n="newGame">رحلة جديدة</button>
+        <button id="btnContinue" class="btn-primary btn-lg hidden" data-i18n="continueGame">متابعة الحفظ</button>
+        <button id="titleLangBtn" class="btn-muted" data-i18n="langToggle">English</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Game Area -->
+  <div id="gameContainer">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+    <!-- Top HUD -->
+    <header id="topHud">
+      <div class="hud-bars">
+        <div class="bar-wrap">
+          <span class="bar-label" data-i18n="hp">الصحة</span>
+          <div class="bar-track"><div id="hpBarFill" class="bar-fill hp-fill"></div></div>
+          <span id="hpText" class="bar-num">100/100</span>
+        </div>
+        <div class="bar-wrap">
+          <span class="bar-label" data-i18n="pulse">نبض الزمن</span>
+          <div class="bar-track"><div id="pulseBarFill" class="bar-fill pulse-fill"></div></div>
+          <span id="pulseText" class="bar-num">100/100</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <span id="chapterBadge" class="chip chip-gold">الفصل 1</span>
+        <span id="mapNameText" class="chip">نُزل المسافرين عبر الزمن</span>
+        <span class="chip">✦ <span id="shardsText">40</span></span>
+      </div>
+
+      <div class="hud-actions">
+        <button id="hudNotebookBtn" class="hud-btn" data-i18n="notebook">دفتر الحارس</button>
+        <button id="hudSaveBtn" class="hud-btn" data-i18n="save">حفظ</button>
+        <button id="hudLangBtn" class="hud-btn">EN</button>
+        <button id="installHudBtn" class="hud-btn hud-install hidden" data-i18n="installApp">تثبيت اللعبة</button>
+      </div>
+    </header>
+
+    <!-- Active Boss HP Bar -->
+    <div id="bossBarWrap" class="hidden">
+      <div id="bossName"></div>
+      <div class="boss-track"><div id="bossBarFill"></div></div>
+    </div>
+
+    <!-- Mobile Touch & Quick Action Controls -->
+    <div id="controlsLayer">
+      <div id="virtualPad" aria-label="Move Joystick">
+        <div id="padKnob"></div>
+      </div>
+      <div id="actionCluster">
+        <div class="card-row">
+          <button id="btnCard1" class="action-btn card-btn" title="1">🛡️</button>
+          <button id="btnCard2" class="action-btn card-btn" title="2">💧</button>
+        </div>
+        <div class="main-row">
+          <button id="btnDash" class="action-btn" data-i18n="dash">اندفاع</button>
+          <button id="btnInteract" class="action-btn btn-gold" data-i18n="interact">تفاعل</button>
+          <button id="btnAttack" class="action-btn btn-danger" data-i18n="attack">هجوم</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialogue Modal -->
+  <div id="dialogueModal" class="modal hidden">
+    <div class="modal-card dialogue-card">
+      <div class="dlg-head">
+        <div>
+          <strong id="dlgSpeaker"></strong>
+          <small id="dlgRole"></small>
+        </div>
+        <span id="dlgRelBadge" class="badge"></span>
+      </div>
+      <p id="dlgText"></p>
+      <div id="dlgChoices" class="dlg-choices"></div>
+    </div>
+  </div>
+
+  <!-- Cutscene Modal -->
+  <div id="cutsceneModal" class="modal hidden">
+    <div class="modal-card cutscene-card">
+      <h3 id="csTitle"></h3>
+      <strong id="csSpeaker" class="cs-speaker"></strong>
+      <p id="csText"></p>
+      <div class="btn-row">
+        <button id="csSkipBtn" class="btn-muted" data-i18n="noCutsceneSkip">تخطي المشهد</button>
+        <button id="csNextBtn" class="btn-gold" data-i18n="nextLine">التالي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ending Modal -->
+  <div id="endingModal" class="modal hidden">
+    <div class="modal-card ending-card">
+      <div class="title-emblem">✨</div>
+      <small data-i18n="endingTitle">نهاية الحكاية</small>
+      <h2 id="endTitle"></h2>
+      <p id="endDesc"></p>
+      <button id="endReplayBtn" class="btn-gold btn-lg" data-i18n="replayEnding">العودة إلى النُزل</button>
+    </div>
+  </div>
+
+  <!-- Keeper's Notebook Modal (8 Tabs) -->
+  <div id="notebookModal" class="modal hidden">
+    <div class="modal-card nb-card-shell">
+      <div class="nb-header">
+        <h3 data-i18n="notebook">دفتر الحارس</h3>
+        <button id="nbCloseBtn" class="hud-btn" data-i18n="close">إغلاق</button>
+      </div>
+      <nav class="nb-tabs">
+        <button class="nb-tab-btn active" data-tab="quests" data-i18n="tabQuests">المهام</button>
+        <button class="nb-tab-btn" data-tab="chars" data-i18n="tabChars">الشخصيات</button>
+        <button class="nb-tab-btn" data-tab="cards" data-i18n="tabCards">الاستدعاء</button>
+        <button class="nb-tab-btn" data-tab="inventory" data-i18n="tabInventory">المخزون</button>
+        <button class="nb-tab-btn" data-tab="memory" data-i18n="tabMemory">الذاكرة</button>
+        <button class="nb-tab-btn" data-tab="tavern" data-i18n="tabTavern">تطوير النُزل</button>
+        <button class="nb-tab-btn" data-tab="map" data-i18n="tabMap">الخرائط</button>
+        <button class="nb-tab-btn" data-tab="settings" data-i18n="tabSettings">الإعدادات</button>
+      </nav>
+      <div id="nbBody" class="nb-body"></div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="hidden"></div>
+
+  <!-- Modular Script Loading (Works on both file:// and HTTPS PWA) -->
+  <script src="./js/config.js"></script>
+  <script src="./js/core/i18n.js"></script>
+  <script src="./js/data/characters.js"></script>
+  <script src="./js/data/cards.js"></script>
+  <script src="./js/data/items.js"></script>
+  <script src="./js/data/enemies.js"></script>
+  <script src="./js/data/quests.js"></script>
+  <script src="./js/data/cutscenes.js"></script>
+  <script src="./js/data/dialogues.js"></script>
+  <script src="./js/data/maps.js"></script>
+  <script src="./js/core/state.js"></script>
+  <script src="./js/core/save.js"></script>
+  <script src="./js/systems/audio.js"></script>
+  <script src="./js/systems/input.js"></script>
+  <script src="./js/systems/mapRenderer.js"></script>
+  <script src="./js/systems/npcAI.js"></script>
+  <script src="./js/systems/dialogue.js"></script>
+  <script src="./js/systems/quest.js"></script>
+  <script src="./js/systems/combat.js"></script>
+  <script src="./js/systems/cutscene.js"></script>
+  <script src="./js/systems/ui.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

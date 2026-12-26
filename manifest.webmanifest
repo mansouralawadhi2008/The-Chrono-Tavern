@@ -1,0 +1,28 @@
+{
+  "name": "نُزل المسافرين عبر الزمن | The Chrono-Tavern",
+  "short_name": "Chrono-Tavern",
+  "description": "مغامرة وتقمص أدوار ثنائية الأبعاد عند مفصل الساعات - تعمل بالكامل دون اتصال بالإنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1322",
+  "theme_color": "#1a1410",
+  "categories": ["games", "entertainment", "role-playing"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
