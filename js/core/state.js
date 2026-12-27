@@ -65,7 +65,8 @@
           potion_tea: 3,
           potion_amber: 1
         },
-        relics: []
+        relics: [],
+        letters: []
       },
 
       // Summon Cards (max 2 equipped)
@@ -270,6 +271,16 @@
       const s = this.get();
       if (!s.inventory.relics.includes(relicId)) {
         s.inventory.relics.push(relicId);
+        return true;
+      }
+      return false;
+    },
+
+    unlockLetter(letterId) {
+      const s = this.get();
+      if (!s.inventory.letters) s.inventory.letters = [];
+      if (!s.inventory.letters.includes(letterId)) {
+        s.inventory.letters.push(letterId);
         return true;
       }
       return false;

@@ -40,7 +40,9 @@
           relic: tpl.relic,
           card: tpl.card,
           freezeTimer: 0,
-          hitCooldown: 0
+          hitCooldown: 0,
+          telegraphTimer: 0,
+          shockCooldown: 4.5
         });
       });
     },
@@ -209,6 +211,32 @@
         const dx = pl.x - e.x;
         const dy = pl.y - e.y;
         const dist = Math.hypot(dx, dy);
+        if (e.isBoss && dist < 240) {
+          e.shockCooldown = (e.shockCooldown || 4.5) - dt;
+          if (e.shockCooldown <= 0 && (!e.telegraphTimer || e.telegraphTimer <= 0)) {
+            e.telegraphTimer = 1.2;
+            if (CT.Audio) CT.Audio.playSfx('boss_roar');
+          }
+          if (e.telegraphTimer > 0) {
+            e.telegraphTimer -= dt;
+            if (e.telegraphTimer <= 0) {
+              e.shockCooldown = 5.0;
+              if (CT.Renderer) {
+                CT.Renderer.spawnBurst(e.x, e.y, '#f43f5e', 16);
+                CT.Renderer.triggerShake(0.2);
+              }
+              if (dist < 88 && pl.invulnTimer <= 0) {
+                const shockDmg = Math.round(e.dmg * 1.25);
+                pl.hp = Math.max(0, pl.hp - shockDmg);
+                pl.invulnTimer = CT.CONFIG.INVULN_TIME;
+                if (CT.Audio) CT.Audio.playSfx('player_hurt');
+                if (CT.Renderer) CT.Renderer.addFloatingText(pl.x, pl.y - 24, `-${shockDmg}`, '#fb7185');
+              }
+            }
+            continue;
+          }
+        }
+
         if (dist < (e.isBoss ? 280 : 210) && dist > 18) {
           e.x += (dx / dist) * e.speed * dt;
           e.y += (dy / dist) * e.speed * dt;

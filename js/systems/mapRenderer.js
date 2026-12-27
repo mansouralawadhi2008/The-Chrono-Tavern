@@ -11,6 +11,7 @@
   const ambientDust = [];
   let shakeTimer = 0;
   let flashTimer = 0;
+  let lastCam = { scale: 1, cw: 960, ch: 540, vx: 480, vy: 270 };
   let camX = 480;
   let camY = 270;
 
@@ -329,6 +330,11 @@
 
     ctx.save();
     ctx.translate(e.x, e.y + bob);
+    if (e.isBoss && e.telegraphTimer > 0) {
+      ctx.strokeStyle = `rgba(244, 63, 94, ${0.4 + 0.5 * Math.sin(nowSec * 18)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, 56 * (1 - e.telegraphTimer / 1.2) + r, 0, Math.PI * 2); ctx.stroke();
+    }
     if (e.isBoss) {
       // Rotating aura ring for Bosses
       ctx.rotate(nowSec * 1.4);
@@ -360,6 +366,50 @@
     ctx.fillRect(e.x - bw / 2, e.y - r - 14, bw * pct, bh);
   }
 
+
+  function drawMiniMap(ctx, map, pl, npcs, enemies, cw, ch) {
+    const mw = 104;
+    const mh = 58;
+    const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2);
+    const pad = 10 * dpr;
+    const x0 = pad;
+    const y0 = Math.max(96 * dpr, ch - mh * dpr - 135 * dpr);
+    const w = mw * dpr;
+    const h = mh * dpr;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 14, 26, 0.72)';
+    roundedRect(ctx, x0, y0, w, h, 8 * dpr);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.lineWidth = 1.2 * dpr;
+    ctx.stroke();
+
+    const sx = w / map.width;
+    const sy = h / map.height;
+
+    // Portals
+    ctx.fillStyle = '#c084fc';
+    (map.portals || []).forEach((p) => {
+      ctx.fillRect(x0 + p.x * sx - 2.5 * dpr, y0 + p.y * sy - 2.5 * dpr, 5 * dpr, 5 * dpr);
+    });
+    // NPCs
+    ctx.fillStyle = '#38bdf8';
+    npcs.forEach((n) => {
+      ctx.beginPath(); ctx.arc(x0 + n.x * sx, y0 + n.y * sy, 2.5 * dpr, 0, Math.PI * 2); ctx.fill();
+    });
+    // Enemies
+    enemies.forEach((e) => {
+      ctx.fillStyle = e.isBoss ? '#f59e0b' : '#ef4444';
+      const er = (e.isBoss ? 3.8 : 2.2) * dpr;
+      ctx.beginPath(); ctx.arc(x0 + e.x * sx, y0 + e.y * sy, er, 0, Math.PI * 2); ctx.fill();
+    });
+    // Player
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.arc(x0 + pl.x * sx, y0 + pl.y * sy, 3.2 * dpr, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   CT.Renderer = {
     addFloatingText(x, y, text, color) {
       floatingTexts.push({ x, y, text, color: color || '#fde68a', life: 1.0 });
@@ -386,6 +436,10 @@
 
     triggerFlash(dur) {
       if (!CT.State.get().settings.reducedFlashes) flashTimer = Math.max(flashTimer, dur || 0.12);
+    },
+
+    screenToWorld(sx, sy) {
+      return { x: (sx - lastCam.cw / 2) / lastCam.scale + lastCam.vx, y: (sy - lastCam.ch / 2) / lastCam.scale + lastCam.vy };
     },
 
     updateEffects(dt) {
@@ -471,6 +525,7 @@
         ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
       }
       ctx.scale(baseScale, baseScale);
+      lastCam = { scale: baseScale, cw, ch, vx: viewX, vy: viewY };
       ctx.translate(-viewX, -viewY);
 
       // 1. Floor texture & ambient foundation
@@ -575,9 +630,37 @@
         drawCharacterSprite(ctx, pl.x, pl.y, '#f59e0b', '#fef3c7', pl.dir, Math.sin(nowSec * 6) * 1.2, true, nowSec);
       }
 
-      // Context interaction prompt above nearest NPC
+      // 9b. Interactive Tavern Props (Section 20.4)
+      let nearProp = null;
+      if (map.id === 'tavern' && CT.DATA.TAVERN_PROPS) {
+        CT.DATA.TAVERN_PROPS.forEach((p) => {
+          const pulse = 0.72 + 0.25 * Math.sin(nowSec * 3.2 + p.x * 0.02);
+          ctx.save();
+          ctx.fillStyle = `rgba(15,19,34,${0.55 * pulse})`;
+          ctx.strokeStyle = p.color || '#fbbf24';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.font = '15px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(p.icon, p.x, p.y + 1);
+          ctx.restore();
+        });
+        nearProp = CT.DATA.findNearestProp ? CT.DATA.findNearestProp(map.id, pl.x, pl.y, 58) : null;
+      }
+
+      // Context interaction prompt above nearest NPC or Portal
       if (nearNpc) {
         drawLabelPill(ctx, CT.i18n.t('interact') + ' ✦', nearNpc.x, nearNpc.y - 50, '#0f1322', '#fbbf24');
+      } else if (nearProp) {
+        drawLabelPill(ctx, `${nearProp.icon} ${CT.i18n.pick(nearProp)}`, nearProp.x, nearProp.y - 28, '#0f1322', nearProp.color || '#fbbf24');
+      } else {
+        const nearPortal = map.portals.find((p) => Math.hypot(pl.x - p.x, pl.y - p.y) < 62);
+        if (nearPortal) {
+          const lk = nearPortal.reqChapter && state.chapter < nearPortal.reqChapter;
+          const txt = lk ? `🔒 Ch ${nearPortal.reqChapter}` : CT.i18n.t('interact') + ' ➔';
+          drawLabelPill(ctx, txt, nearPortal.x, nearPortal.y - 38, '#0f1322', lk ? '#cbd5e1' : '#f5d0fe');
+        }
       }
 
       // 10. Ambient dust / fireflies
@@ -616,6 +699,7 @@
       }
 
       ctx.restore();
+      drawMiniMap(ctx, map, pl, npcs, enemies, cw, ch);
     }
   };
 

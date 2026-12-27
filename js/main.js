@@ -10,6 +10,7 @@
   let lastTime = 0;
   let deferredInstallPrompt = null;
   let running = false;
+  let stepTimer = 0;
 
   function isStandalone() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
@@ -185,6 +186,7 @@
         CT.Audio.playSfx('portal');
         CT.Audio.playTrack(mapId);
       }
+      if (CT.Save) CT.Save.save();
       if (mapId === 'forest') CT.Cutscene.play('S002');
       if (mapId === 'market') CT.Cutscene.play('S004');
       if (mapId === 'future') CT.Cutscene.play('S006');
@@ -208,12 +210,17 @@
         pl.dashTimer = CT.CONFIG.PLAYER_DASH_TIME;
         pl.dashCooldown = CT.CONFIG.PLAYER_DASH_COOLDOWN;
         CT.Audio.playSfx('dash');
+        if (CT.Renderer) CT.Renderer.spawnBurst(pl.x, pl.y + 10, '#fde68a', 6);
       }
 
       const spd = pl.dashTimer > 0 ? CT.CONFIG.PLAYER_DASH_SPEED : CT.CONFIG.PLAYER_SPEED;
       const nx = pl.x + mv.x * spd * dt;
       const ny = pl.y + mv.y * spd * dt;
 
+      if (Math.hypot(mv.x, mv.y) > 0.25) {
+        stepTimer -= dt;
+        if (stepTimer <= 0) { CT.Audio.playSfx('footstep'); stepTimer = 0.28; }
+      }
       if (Math.abs(mv.x) > Math.abs(mv.y) && Math.abs(mv.x) > 0.1) pl.dir = mv.x > 0 ? 'right' : 'left';
       else if (Math.abs(mv.y) > 0.1) pl.dir = mv.y > 0 ? 'down' : 'up';
 
@@ -234,6 +241,11 @@
         if (near) {
           CT.UI.openDialogue(near.id);
         } else {
+          const nearProp = CT.DATA.findNearestProp ? CT.DATA.findNearestProp(map.id, pl.x, pl.y, 60) : null;
+          if (nearProp) {
+            CT.UI.openPropModal(nearProp);
+            return;
+          }
           // Check portal under player
           const port = map.portals.find((p) => Math.hypot(pl.x - p.x, pl.y - p.y) < 52);
           if (port) {

@@ -47,6 +47,15 @@
     ],
     NOVA: [
       {
+        id: 'D_NOVA_C2_MEM_002',
+        requiresFlag: 'balance',
+        textAr: 'الاستقرار الذي اخترتَه خفّض ارتداد بطاقات الاستدعاء بنسبة ملحوظة. أحسنت أيها الحارس.',
+        textEn: 'The balance you chose noticeably lowered summon card recoil. Well done, Keeper.',
+        choices: [
+          { ar: 'الموازنة تحفظ قوتنا للمواجهة الأخيرة.', en: 'Balance saves our strength for the final stand.', flag: 'loyalty', rel: 10, align: 'balance', replyAr: 'معك لن تتفكّك الخطوط.', replyEn: 'With you, the lines will not fracture.' }
+        ]
+      },
+      {
         id: 'D_NOVA_C1_LAB_001',
         textAr: 'بطاقات الاستدعاء تعمل على نبض الزمن. كلما طوّرتَ مختبري زادت طاقتك واستقرارك.',
         textEn: 'Summon cards run on Time Pulse. Upgrading my lab boosts your capacity and stability.',
@@ -57,6 +66,15 @@
       }
     ],
     SEER: [
+      {
+        id: 'D_SEER_C2_MEM_002',
+        requiresFlag: 'mercy',
+        textAr: 'رأيتُ أثر رحمتك في سجل المناطق... الصدع يهدأ قليلاً حين نسمع أصحابه لا حين نكتمهم.',
+        textEn: 'I saw the trace of your mercy in the region ledger... the rift calms when we listen.',
+        choices: [
+          { ar: 'سنفهم سبب الصدع قبل أن نغلقه.', en: 'We will understand the rift before we seal it.', flag: 'clue', rel: 12, align: 'balance', replyAr: 'هذه هي الحكمة التي فقدها المجلس.', replyEn: 'That is the wisdom the Council lost.' }
+        ]
+      },
       {
         id: 'D_SEER_C1_ARCH_001',
         textAr: 'الذاكرة ثلاث طبقات: وقائع لا تتبدّل، وعلاقات تتنفس، ومناطق تذكر خطواتك.',
@@ -89,6 +107,15 @@
       }
     ],
     YAMEN: [
+      {
+        id: 'D_YAMEN_C2_MEM_002',
+        requiresFlag: 'rescue',
+        textAr: 'أهل الجذور يهمسون باسمك بخير. بركة الهمس صارت أكثر صفاءً منذ قدومك.',
+        textEn: 'The Root Folk speak kindly of your name. The Whispering Pool runs clearer since you came.',
+        choices: [
+          { ar: 'الغابة تستحق أن تحيا بسلام.', en: 'The forest deserves to live in peace.', flag: 'balance', rel: 10, align: 'balance', replyAr: 'وستبقى دروبها مفتوحة لك دائماً.', replyEn: 'Its paths will always stay open to you.' }
+        ]
+      },
       {
         id: 'D_YAMEN_C1_FOREST_001',
         textAr: 'الغابة المنسية تضطرب كلما اقترب حارس الجذر من بركة الهمس. أنقذ الممر أولاً.',

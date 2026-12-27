@@ -84,6 +84,23 @@
         }
       });
 
+
+      // Active Quest Tracker Pill
+      const qtWrap = el('questTrackerHud');
+      if (qtWrap) {
+        const firstId = s.quests.active && s.quests.active[0];
+        const q = firstId ? CT.DATA.getQuest(firstId) : null;
+        if (q && s.started) {
+          qtWrap.classList.remove('hidden');
+          const prog = s.quests.progress[q.id] || 0;
+          el('qtBadge').textContent = q.id;
+          el('qtText').textContent = `${CT.i18n.pick(q)} (${prog}/${q.goal})`;
+          qtWrap.onclick = () => this.toggleNotebook('quests');
+        } else {
+          qtWrap.classList.add('hidden');
+        }
+      }
+
       // Active Boss Bar
       const boss = CT.Combat && CT.Combat.enemies.find((e) => e.isBoss);
       const bossWrap = el('bossBarWrap');
@@ -135,6 +152,46 @@
         chBox.appendChild(b);
       });
 
+      el('dialogueModal').classList.remove('hidden');
+    },
+
+    openPropModal(prop) {
+      if (!prop) return;
+      const s = CT.State.get();
+      const res = prop.interact(s);
+      const sfxName = typeof prop.sfx === 'function' ? prop.sfx(s) : (prop.sfx || 'ui_open');
+      if (CT.Audio) CT.Audio.playSfx(sfxName);
+      if (res.fact && CT.State.addFact(res.fact.id, res.fact.ar, res.fact.en)) {
+        if (CT.UI && CT.UI.toast) CT.UI.toast('✦ ' + CT.i18n.pick(res.fact));
+      }
+      if (CT.Save) CT.Save.save();
+      const lang = CT.i18n.getLang();
+      el('dlgSpeaker').textContent = `${prop.icon} ${lang === 'en' ? res.titleEn : res.titleAr}`;
+      el('dlgRole').textContent = lang === 'en' ? res.roleEn : res.roleAr;
+      const relEl = el('dlgRelBadge');
+      relEl.textContent = lang === 'en' ? 'Tavern' : 'النُزل';
+      relEl.style.background = prop.color || '#fbbf24';
+      el('dlgText').textContent = lang === 'en' ? res.textEn : res.textAr;
+      const chBox = el('dlgChoices');
+      chBox.innerHTML = '';
+      if (res.openNotebookTab) {
+        const openNb = document.createElement('button');
+        openNb.className = 'btn-gold';
+        openNb.textContent = lang === 'en' ? 'Open Keeper’s Notebook' : 'فتح دفتر الحارس';
+        openNb.onclick = () => {
+          el('dialogueModal').classList.add('hidden');
+          this.toggleNotebook(res.openNotebookTab);
+        };
+        chBox.appendChild(openNb);
+      }
+      const closeB = document.createElement('button');
+      closeB.className = 'btn-primary';
+      closeB.textContent = CT.i18n.t('close');
+      closeB.onclick = () => {
+        el('dialogueModal').classList.add('hidden');
+        if (CT.Audio) CT.Audio.playSfx('ui_close');
+      };
+      chBox.appendChild(closeB);
       el('dialogueModal').classList.remove('hidden');
     },
 
@@ -386,6 +443,25 @@
           c.className = 'nb-card';
           c.innerHTML = `<strong>${CT.i18n.pick(map)}</strong> — ${reg.stability}%`;
           body.appendChild(c);
+        });
+        const letters = (CT.DATA.LETTERS || []);
+        const unlockedLetters = (s.inventory && s.inventory.letters) ? s.inventory.letters : [];
+        const lH = document.createElement('h4');
+        lH.className = 'nb-sec-title';
+        lH.textContent = `${CT.i18n.t('lettersTitle')} (${unlockedLetters.length}/${letters.length})`;
+        body.appendChild(lH);
+        letters.forEach((lt) => {
+          const own = unlockedLetters.includes(lt.id);
+          const card = document.createElement('div');
+          card.className = `nb-card ${own ? 'done' : 'locked'}`;
+          card.innerHTML = `
+            <div class="nb-card-head">
+              <strong>${own ? lt.icon : '🔒'} ${CT.i18n.pick(lt)}</strong>
+              <span class="badge">${own ? '✓' : '—'}</span>
+            </div>
+            <p>${own ? (lang === 'en' ? lt.textEn : lt.textAr) : (lang === 'en' ? lt.locationEn : lt.locationAr)}</p>
+          `;
+          body.appendChild(card);
         });
       } else if (tab === 'tavern') {
         CT.DATA.TAVERN_UPGRADES.forEach((u) => {
