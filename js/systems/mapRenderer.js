@@ -651,6 +651,21 @@
         nearProp = CT.DATA.findNearestProp ? CT.DATA.findNearestProp(map.id, pl.x, pl.y, 58) : null;
       }
 
+      // Subtle ground highlight ring under nearest interactable NPC or Prop
+      if (nearNpc) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(251, 191, 36, ${0.55 + 0.35 * Math.sin(nowSec * 5)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(nearNpc.x, nearNpc.y + 16, 18, 8, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      } else if (nearProp) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(253, 224, 71, ${0.55 + 0.35 * Math.sin(nowSec * 5)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(nearProp.x, nearProp.y, 19, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
       // Context interaction prompt above nearest NPC or Portal
       if (nearNpc) {
         const promptY = nearNpc.hasQuest ? nearNpc.y - 58 : nearNpc.y - 42;
@@ -693,8 +708,21 @@
       });
       ctx.globalAlpha = 1;
 
-      // Soft ambient tint & flash
-      ctx.fillStyle = map.ambientColor;
+      // Soft dynamic mood tint (Tavern shifts with Section 20.8 mood matrix!)
+      if (map.id === 'tavern' && CT.DATA.getCurrentTavernMood) {
+        const m = CT.DATA.getCurrentTavernMood(state);
+        const moodTint = {
+          calm: 'rgba(245, 158, 11, 0.06)',
+          anxiety: 'rgba(99, 102, 241, 0.08)',
+          regret: 'rgba(148, 163, 184, 0.09)',
+          anger: 'rgba(220, 38, 38, 0.08)',
+          hope: 'rgba(253, 224, 71, 0.08)',
+          gratitude: 'rgba(52, 211, 153, 0.07)'
+        }[m.id] || map.ambientColor;
+        ctx.fillStyle = moodTint;
+      } else {
+        ctx.fillStyle = map.ambientColor;
+      }
       ctx.fillRect(0, 0, map.width, map.height);
       if (flashTimer > 0) {
         ctx.fillStyle = `rgba(255,255,255,${flashTimer * 2})`;
