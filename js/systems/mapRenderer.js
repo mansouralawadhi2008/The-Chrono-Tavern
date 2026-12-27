@@ -373,7 +373,7 @@
     const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2);
     const pad = 10 * dpr;
     const x0 = pad;
-    const y0 = Math.max(96 * dpr, ch - mh * dpr - 135 * dpr);
+    const y0 = Math.max(108 * dpr, ch - mh * dpr - 148 * dpr);
     const w = mw * dpr;
     const h = mh * dpr;
 
@@ -490,11 +490,11 @@
       const lang = CT.i18n.getLang();
       const pl = state.player;
 
-      // Dynamic follow-camera (zooms comfortably on portrait phones!)
+      // Dynamic follow-camera (fills portrait phones warmly with zero awkward black bars)
       const isPortrait = ch > cw;
       const baseScale = isPortrait
-        ? Math.max(cw / 560, ch / 820)
-        : Math.max(cw / map.width, ch / map.height) * 0.96;
+        ? Math.max(cw / 600, (ch * 0.72) / map.height)
+        : Math.max(cw / map.width, ch / map.height) * 0.98;
 
       // Smooth lerp toward player
       camX += (pl.x - camX) * 0.14;
@@ -516,7 +516,9 @@
       }
 
       ctx.save();
-      ctx.fillStyle = '#090c18';
+      // Region-matched soft backdrop instead of stark black bars
+      const bgTint = { tavern: '#1b130e', forest: '#0b1812', market: '#18110b', future: '#08111c', rift: '#10091e' }[map.id] || '#0b0f1d';
+      ctx.fillStyle = bgTint;
       ctx.fillRect(0, 0, cw, ch);
 
       ctx.translate(cw / 2, ch / 2);
@@ -639,8 +641,8 @@
           ctx.fillStyle = `rgba(15,19,34,${0.55 * pulse})`;
           ctx.strokeStyle = p.color || '#fbbf24';
           ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.font = '15px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.beginPath(); ctx.arc(p.x, p.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.font = '13px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(p.icon, p.x, p.y + 1);
@@ -651,7 +653,8 @@
 
       // Context interaction prompt above nearest NPC or Portal
       if (nearNpc) {
-        drawLabelPill(ctx, CT.i18n.t('interact') + ' ✦', nearNpc.x, nearNpc.y - 50, '#0f1322', '#fbbf24');
+        const promptY = nearNpc.hasQuest ? nearNpc.y - 58 : nearNpc.y - 42;
+        drawLabelPill(ctx, CT.i18n.t('interact') + ' ✦', nearNpc.x, promptY, '#0f1322', '#fbbf24');
       } else if (nearProp) {
         drawLabelPill(ctx, `${nearProp.icon} ${CT.i18n.pick(nearProp)}`, nearProp.x, nearProp.y - 28, '#0f1322', nearProp.color || '#fbbf24');
       } else {

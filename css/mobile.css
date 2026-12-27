@@ -1,14 +1,21 @@
 /* Mobile & Small Screen Ergonomic Muscle-Memory Optimizations */
 @media (max-width: 720px) {
   #topHud {
-    top: 6px; left: 8px; right: 8px; gap: 5px;
+    top: 6px; left: 8px; right: 8px; gap: 4px;
+    align-items: center;
   }
-  .hud-bars { padding: 5px 9px; gap: 8px; border-radius: 12px; }
-  .bar-track { width: 58px; height: 8px; }
+  .hud-bars { padding: 4px 8px; gap: 7px; border-radius: 10px; order: 1; }
+  .bar-track { width: 52px; height: 7px; }
   .bar-num { display: none; }
-  .chip { padding: 4px 9px; font-size: 0.74rem; }
-  .hud-icon-btn { width: 38px; height: 38px; border-radius: 11px; }
-  .hud-icon-btn svg { width: 19px; height: 19px; }
+  .hud-actions { gap: 5px; order: 2; }
+  .hud-icon-btn { width: 34px; height: 34px; border-radius: 10px; }
+  .hud-icon-btn svg { width: 17px; height: 17px; }
+  .hud-lang-btn { font-size: 0.72rem; }
+  .hud-center {
+    order: 3; width: 100%; justify-content: center; gap: 5px; margin-top: 2px;
+  }
+  .chip { padding: 3px 8px; font-size: 0.72rem; }
+  #questTrackerHud { top: 76px; font-size: 0.72rem; padding: 3px 10px; }
 
   /* Keep touch controls generously sized on phones for muscle memory */
   #controlsLayer { bottom: 14px; left: 12px; right: 12px; }
