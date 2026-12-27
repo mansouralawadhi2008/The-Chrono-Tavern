@@ -42,6 +42,12 @@
         const key = node.getAttribute('data-i18n');
         node.textContent = CT.i18n.t(key);
       });
+      document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
+        const key = node.getAttribute('data-i18n-aria');
+        const label = CT.i18n.t(key);
+        node.setAttribute('aria-label', label);
+        node.setAttribute('title', label);
+      });
       const lang = CT.i18n.getLang();
       const s = CT.State.get();
       document.body.classList.toggle('text-sm', s.settings.textSize === 'sm');
@@ -232,8 +238,17 @@
     showEnding(endingId) {
       const end = CT.CONFIG.ENDINGS[endingId] || CT.CONFIG.ENDINGS.balance;
       if (CT.Audio) CT.Audio.playTrack(`ending_${endingId}`);
+      const isEn = CT.i18n.getLang() === 'en';
       el('endTitle').textContent = CT.i18n.pick(end);
-      el('endDesc').textContent = CT.i18n.getLang() === 'en' ? end.descEn : end.descAr;
+      el('endDesc').textContent = isEn ? end.descEn : end.descAr;
+      const epTitle = el('endEpilogueTitle');
+      const epList = el('endEpilogueList');
+      if (epTitle) epTitle.textContent = isEn ? 'Post-Ending Scenes (10)' : 'مشاهد ما بعد النهاية (10)';
+      if (epList && CT.DATA.POST_ENDING_SCENES) {
+        epList.innerHTML = CT.DATA.POST_ENDING_SCENES.map((sc) =>
+          `<div class="epilogue-item"><span>${sc.icon}</span><span>${isEn ? sc.en : sc.ar}</span></div>`
+        ).join('');
+      }
       el('endingModal').classList.remove('hidden');
       el('endReplayBtn').onclick = () => {
         el('endingModal').classList.add('hidden');

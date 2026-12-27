@@ -1,5 +1,5 @@
 /**
- * The Chrono-Tavern | The 7 Interactive Tavern Props (Design Bible Section 20.4)
+ * The Chrono-Tavern | The 10 Interactive Tavern Props (Design Bible Section 20.4)
  * Clock, Reception Bell, Guest Ledger, Story Mirror, Fireplace, Balcony, Basement Door.
  */
 (function (root) {
@@ -186,6 +186,86 @@
           textEn: unlocked
             ? 'All three seals glow! The passage to the Rift Gate is open.'
             : 'Sealed by three temporal locks (Roots, Market, and Future). Gather them to reveal what lies below.'
+        };
+      }
+    },
+    {
+      id: 'map_table',
+      mapId: 'tavern',
+      x: 615,
+      y: 255,
+      r: 28,
+      icon: '🗺️',
+      ar: 'طاولة الخرائط',
+      en: 'Map Table',
+      color: '#38bdf8',
+      sfx: 'ui_open',
+      interact(s) {
+        const ch = s.chapter || 1;
+        const openRegions = ['النُزل', 'الغابة المنسية'];
+        if (ch >= 2) openRegions.push('السوق القديم');
+        if (ch >= 3) openRegions.push('أطلال المستقبل');
+        if (ch >= 4 || (s.basementSeals || 0) >= 3) openRegions.push('بوابة الصدع');
+        return {
+          titleAr: 'طاولة الخرائط', titleEn: 'Map Table',
+          roleAr: 'المسارات المفتوحة', roleEn: 'Open Routes',
+          textAr: `المناطق المفتوحة الآن: ${openRegions.join('، ')}. كل قرار يترك أثراً واضحاً على خريطة النُزل.`,
+          textEn: `Unlocked regions (${openRegions.length}/5). Every decision leaves a trace across the tavern map.`,
+          openNotebookTab: 'map'
+        };
+      }
+    },
+    {
+      id: 'kitchen',
+      mapId: 'tavern',
+      x: 745,
+      y: 215,
+      r: 28,
+      icon: '🍲',
+      ar: 'المطبخ',
+      en: 'Kitchen',
+      color: '#fb923c',
+      sfx: 'heal',
+      interact(s) {
+        const pl = s.player;
+        const fed = pl.hp < pl.maxHp;
+        if (fed) pl.hp = Math.min(pl.maxHp, pl.hp + 15);
+        return {
+          titleAr: 'المطبخ', titleEn: 'Kitchen',
+          roleAr: 'مطبخ ميرا', roleEn: "Mira's Kitchen",
+          textAr: fed
+            ? 'قدّمتْ لك ميرا طبقاً ساخناً من مكونات العصور. استعدتَ +15 من الصحة، ورائحة الهيل تملأ المكان.'
+            : 'تتصاعد رائحة الخبز والشاي من مطبخ ميرا... «الطعام الجيد يُبقي العابرين في صفّ واحد».',
+          textEn: fed
+            ? 'Mira served a warm dish blended across eras (+15 HP). Cardamom fills the air.'
+            : 'Warm bread and tea drift from Mira’s kitchen... "Good food keeps travelers speaking."'
+        };
+      }
+    },
+    {
+      id: 'relic_shelf',
+      mapId: 'tavern',
+      x: 245,
+      y: 210,
+      r: 28,
+      icon: '🏺',
+      ar: 'رف المقتنيات',
+      en: 'Relic Shelf',
+      color: '#fde68a',
+      sfx: 'relic',
+      interact(s) {
+        const relCount = (s.inventory && s.inventory.relics ? s.inventory.relics.length : 0);
+        const txtAr = relCount > 0
+          ? `جمعتَ حتى الآن ${relCount}/10 مقتنيات أثرية. كل تذكار يحفظ لحظة من عصر مضى.`
+          : 'الرفّ ينتظر تذكاراتك الأولى من الغابة والسوق والمستقبل... كل مقتنى يحكي سراً.';
+        const txtEn = relCount > 0
+          ? `Relics collected: ${relCount}/10. Each keepsake preserves a fragment of a past era.`
+          : 'The shelf awaits your first keepsakes from the Forest, Market, and Future.';
+        return {
+          titleAr: 'رف المقتنيات', titleEn: 'Relic Shelf',
+          roleAr: 'تذكارات العصور', roleEn: 'Era Keepsakes',
+          textAr: txtAr, textEn: txtEn,
+          openNotebookTab: 'inventory'
         };
       }
     }

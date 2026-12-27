@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0f1322">
+  <meta name="theme-color" content="#0d111f">
   <title>نُزل المسافرين عبر الزمن | The Chrono-Tavern</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
@@ -29,7 +29,14 @@
   <!-- Title Screen -->
   <div id="titleScreen" class="overlay-screen title-screen">
     <div class="panel-card title-card">
-      <div class="title-emblem">⏳</div>
+      <div class="title-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+          <circle cx="32" cy="32" r="28" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 3" opacity="0.7"/>
+          <path d="M20 14h24M20 50h24M22 14c0 10 10 14 10 18s-10 8-10 18M42 14c0 10-10 14-10 18s10 8 10 18" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="32" r="3.5" fill="#fbbf24"/>
+          <path d="M26 44h12L32 37l-6 7z" fill="#f59e0b" opacity="0.85"/>
+        </svg>
+      </div>
       <h1 data-i18n="gameTitle">نُزل المسافرين عبر الزمن</h1>
       <h2 data-i18n="gameSubtitle">The Chrono-Tavern</h2>
       <div class="btn-col">
@@ -48,12 +55,16 @@
     <header id="topHud">
       <div class="hud-bars">
         <div class="bar-wrap">
-          <span class="bar-label" data-i18n="hp">الصحة</span>
+          <svg class="hud-stat-icon hp-ico" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
           <div class="bar-track"><div id="hpBarFill" class="bar-fill hp-fill"></div></div>
           <span id="hpText" class="bar-num">100/100</span>
         </div>
         <div class="bar-wrap">
-          <span class="bar-label" data-i18n="pulse">نبض الزمن</span>
+          <svg class="hud-stat-icon pulse-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor" stroke="none"/>
+          </svg>
           <div class="bar-track"><div id="pulseBarFill" class="bar-fill pulse-fill"></div></div>
           <span id="pulseText" class="bar-num">100/100</span>
         </div>
@@ -62,18 +73,36 @@
       <div class="hud-center">
         <span id="chapterBadge" class="chip chip-gold">الفصل 1</span>
         <span id="mapNameText" class="chip">نُزل المسافرين عبر الزمن</span>
-        <span class="chip">✦ <span id="shardsText">40</span></span>
+        <span class="chip chip-shards">✦ <span id="shardsText">40</span></span>
       </div>
 
       <div class="hud-actions">
-        <button id="hudNotebookBtn" class="hud-btn" data-i18n="notebook">دفتر الحارس</button>
-        <button id="hudSaveBtn" class="hud-btn" data-i18n="save">حفظ</button>
-        <button id="hudLangBtn" class="hud-btn">EN</button>
-        <button id="installHudBtn" class="hud-btn hud-install hidden" data-i18n="installApp">تثبيت اللعبة</button>
+        <button id="hudNotebookBtn" class="hud-btn hud-icon-btn" data-i18n-aria="notebook" aria-label="دفتر الحارس" title="دفتر الحارس">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <line x1="9" y1="8" x2="16" y2="8"/>
+            <line x1="9" y1="12" x2="14" y2="12"/>
+          </svg>
+        </button>
+        <button id="hudSaveBtn" class="hud-btn hud-icon-btn" data-i18n-aria="save" aria-label="حفظ" title="حفظ">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </button>
+        <button id="hudLangBtn" class="hud-btn hud-icon-btn hud-lang-btn" aria-label="Language" title="Language">EN</button>
+        <button id="installHudBtn" class="hud-btn hud-icon-btn hud-install hidden" data-i18n-aria="installApp" aria-label="تثبيت اللعبة" title="تثبيت اللعبة">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
       </div>
     </header>
 
-    
     <!-- Compact Active Quest Tracker Pill -->
     <div id="questTrackerHud" class="hidden" title="Open Quests">
       <span id="qtBadge" class="qt-badge">F01</span>
@@ -86,20 +115,42 @@
       <div class="boss-track"><div id="bossBarFill"></div></div>
     </div>
 
-    <!-- Mobile Touch & Quick Action Controls -->
+    <!-- Mobile Touch & Ergonomic Muscle-Memory Action Controls -->
     <div id="controlsLayer">
       <div id="virtualPad" aria-label="Move Joystick">
+        <div class="pad-ring-cross" aria-hidden="true"></div>
         <div id="padKnob"></div>
       </div>
+
       <div id="actionCluster">
         <div class="card-row">
-          <button id="btnCard1" class="action-btn card-btn" title="1">🛡️</button>
-          <button id="btnCard2" class="action-btn card-btn" title="2">💧</button>
+          <button id="btnCard1" class="action-btn card-btn" aria-label="Card 1" title="1">🛡️</button>
+          <button id="btnCard2" class="action-btn card-btn" aria-label="Card 2" title="2">💧</button>
         </div>
-        <div class="main-row">
-          <button id="btnDash" class="action-btn" data-i18n="dash">اندفاع</button>
-          <button id="btnInteract" class="action-btn btn-gold" data-i18n="interact">تفاعل</button>
-          <button id="btnAttack" class="action-btn btn-danger" data-i18n="attack">هجوم</button>
+        <div class="action-arc">
+          <button id="btnDash" class="action-btn btn-dash-ico" data-i18n-aria="dash" aria-label="اندفاع" title="اندفاع">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2"/>
+              <path d="M12.59 19.41A2 2 0 1 0 14 16H2"/>
+              <path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"/>
+            </svg>
+          </button>
+          <button id="btnInteract" class="action-btn btn-interact-ico btn-gold" data-i18n-aria="interact" aria-label="تفاعل" title="تفاعل">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              <circle cx="9.5" cy="11.5" r="1" fill="currentColor"/>
+              <circle cx="13" cy="11.5" r="1" fill="currentColor"/>
+              <circle cx="16.5" cy="11.5" r="1" fill="currentColor"/>
+            </svg>
+          </button>
+          <button id="btnAttack" class="action-btn btn-attack-ico btn-danger" data-i18n-aria="attack" aria-label="هجوم" title="هجوم">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+              <line x1="13" y1="19" x2="19" y2="13"/>
+              <line x1="16" y1="16" x2="20" y2="20"/>
+              <line x1="19" y1="21" x2="21" y2="19"/>
+            </svg>
+          </button>
         </div>
       </div>
     </div>
@@ -140,6 +191,10 @@
       <small data-i18n="endingTitle">نهاية الحكاية</small>
       <h2 id="endTitle"></h2>
       <p id="endDesc"></p>
+      <div id="endEpilogueWrap" class="epilogue-wrap">
+        <h4 id="endEpilogueTitle" class="nb-sec-title">مشاهد ما بعد النهاية</h4>
+        <div id="endEpilogueList" class="epilogue-list"></div>
+      </div>
       <button id="endReplayBtn" class="btn-gold btn-lg" data-i18n="replayEnding">العودة إلى النُزل</button>
     </div>
   </div>
@@ -181,6 +236,8 @@
   <script src="./js/data/dialoguePacks.js"></script>
   <script src="./js/data/maps.js"></script>
   <script src="./js/data/tavernProps.js"></script>
+  <script src="./js/data/companionLines.js"></script>
+  <script src="./js/data/postEnding.js"></script>
   <script src="./js/core/state.js"></script>
   <script src="./js/core/save.js"></script>
   <script src="./js/systems/audio.js"></script>

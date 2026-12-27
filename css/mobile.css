@@ -1,21 +1,34 @@
-/* Mobile & Small Screen Optimizations */
+/* Mobile & Small Screen Ergonomic Muscle-Memory Optimizations */
 @media (max-width: 720px) {
   #topHud {
-    top: 4px; left: 6px; right: 6px; gap: 4px;
+    top: 6px; left: 8px; right: 8px; gap: 5px;
   }
-  .hud-bars { padding: 4px 8px; gap: 6px; }
-  .bar-track { width: 54px; height: 7px; }
+  .hud-bars { padding: 5px 9px; gap: 8px; border-radius: 12px; }
+  .bar-track { width: 58px; height: 8px; }
   .bar-num { display: none; }
-  .chip { padding: 3px 7px; font-size: 0.7rem; }
-  .hud-btn { padding: 4px 8px; font-size: 0.72rem; }
-  #virtualPad { width: 84px; height: 84px; }
-  #padKnob { width: 32px; height: 32px; }
-  .action-btn { padding: 8px 10px; font-size: 0.78rem; min-width: 48px; }
-  #controlsLayer { bottom: 10px; left: 10px; right: 10px; }
+  .chip { padding: 4px 9px; font-size: 0.74rem; }
+  .hud-icon-btn { width: 38px; height: 38px; border-radius: 11px; }
+  .hud-icon-btn svg { width: 19px; height: 19px; }
+
+  /* Keep touch controls generously sized on phones for muscle memory */
+  #controlsLayer { bottom: 14px; left: 12px; right: 12px; }
+  #virtualPad { width: 108px; height: 108px; }
+  #padKnob { width: 42px; height: 42px; }
+  .card-row { gap: 10px; padding-right: 8px; }
+  .action-arc { gap: 10px; }
+  .card-btn { width: 50px; height: 50px; font-size: 1.2rem; }
+  .btn-dash-ico { width: 54px; height: 54px; margin-bottom: 4px; }
+  .btn-dash-ico svg { width: 25px; height: 25px; }
+  .btn-interact-ico { width: 60px; height: 60px; margin-bottom: 18px; }
+  .btn-interact-ico svg { width: 27px; height: 27px; }
+  .btn-attack-ico { width: 70px; height: 70px; }
+  .btn-attack-ico svg { width: 31px; height: 31px; }
+  #toastBox { bottom: 136px; font-size: 0.84rem; padding: 8px 14px; }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  /* Still keep touch buttons accessible for testing, slightly translucent on desktop */
-  #virtualPad { opacity: 0.5; }
-  #virtualPad:hover { opacity: 0.9; }
+  #virtualPad { opacity: 0.62; transition: opacity 0.2s ease; }
+  #virtualPad:hover { opacity: 0.96; }
+  #actionCluster .action-btn { opacity: 0.88; transition: opacity 0.16s ease, transform 0.09s ease; }
+  #actionCluster .action-btn:hover { opacity: 1; }
 }

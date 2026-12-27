@@ -11,6 +11,8 @@
   let deferredInstallPrompt = null;
   let running = false;
   let stepTimer = 0;
+  let compTimer = 18;
+  let compSeen = {};
 
   function isStandalone() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
@@ -187,6 +189,7 @@
         CT.Audio.playTrack(mapId);
       }
       if (CT.Save) CT.Save.save();
+      compSeen = {}; compTimer = 12;
       if (mapId === 'forest') CT.Cutscene.play('S002');
       if (mapId === 'market') CT.Cutscene.play('S004');
       if (mapId === 'future') CT.Cutscene.play('S006');
@@ -265,6 +268,27 @@
           if (!p.reqChapter || s.chapter >= p.reqChapter) {
             this.travelTo(p.toMap, p.targetX, p.targetY);
             break;
+          }
+        }
+      }
+
+      // Ambient companion exploration chatter (Section 20.5)
+      if (map.id !== 'tavern' && CT.DATA.COMPANION_LINES) {
+        compTimer -= dt;
+        if (compTimer <= 0) {
+          compTimer = 26;
+          const pool = [];
+          Object.keys(CT.DATA.COMPANION_LINES).forEach((cid) => {
+            const c = CT.DATA.COMPANION_LINES[cid];
+            c.lines.forEach((ln, idx) => {
+              const k = cid + '_' + idx;
+              if (!compSeen[k]) pool.push({ k, name: CT.i18n.getLang() === 'en' ? c.nameEn : c.nameAr, text: CT.i18n.pick(ln) });
+            });
+          });
+          if (pool.length) {
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            compSeen[pick.k] = true;
+            CT.UI.toast(`💬 ${pick.name}: ${pick.text}`);
           }
         }
       }
