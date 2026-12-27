@@ -24,7 +24,7 @@
     },
 
     closeTopModal() {
-      if (!el('dialogueModal').classList.contains('hidden')) { el('dialogueModal').classList.add('hidden'); return; }
+      if (!el('dialogueModal').classList.contains('hidden')) { el('dialogueModal').classList.add('hidden'); if (CT.Audio && CT.Audio.stopVoice) CT.Audio.stopVoice(); return; }
       if (!el('notebookModal').classList.contains('hidden')) { el('notebookModal').classList.add('hidden'); return; }
     },
 
@@ -120,7 +120,7 @@
       if (!char) return;
       const node = CT.Dialogue.getNodeForCharacter(charId);
       if (!node) return;
-      if (CT.Audio) CT.Audio.playSfx('ui_open');
+      if (CT.Audio) { CT.Audio.playSfx('ui_open'); CT.Audio.playVoice(node.id); }
 
       const rel = relLabel(CT.State.getRelation(charId));
       el('dlgSpeaker').textContent = CT.i18n.pick(char);
@@ -145,13 +145,20 @@
           closeB.textContent = CT.i18n.t('close');
           closeB.onclick = () => {
             el('dialogueModal').classList.add('hidden');
-            if (CT.Audio) CT.Audio.playSfx('ui_close');
+            if (CT.Audio) { CT.Audio.stopVoice(); CT.Audio.playSfx('ui_close'); }
           };
           chBox.appendChild(closeB);
         };
         chBox.appendChild(b);
       });
 
+      if (CT.Audio && CT.Audio.voiceIndex && CT.Audio.voiceIndex[node.id] && CT.i18n.getLang() !== 'en') {
+        const vb = document.createElement('button');
+        vb.className = 'btn-muted';
+        vb.textContent = '🔊 إعادة الصوت';
+        vb.onclick = () => CT.Audio.playVoice(node.id);
+        chBox.appendChild(vb);
+      }
       el('dialogueModal').classList.remove('hidden');
     },
 
@@ -203,12 +210,14 @@
         el('csTitle').textContent = CT.i18n.getLang() === 'en' ? sc.titleEn : sc.titleAr;
         el('csSpeaker').textContent = CT.i18n.getLang() === 'en' ? line.speakerEn : line.speakerAr;
         el('csText').textContent = CT.i18n.pick(line);
+        if (CT.Audio && CT.Audio.playVoice) CT.Audio.playVoice(`${sc.id}_L${lineIdx}`);
       };
       render();
       modal.classList.remove('hidden');
 
       const finish = () => {
         modal.classList.add('hidden');
+        if (CT.Audio && CT.Audio.stopVoice) CT.Audio.stopVoice();
         if (onComplete) onComplete();
       };
 
