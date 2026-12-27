@@ -8,7 +8,7 @@
   const CT = (root.CT = root.CT || {});
 
   CT.CONFIG = {
-    VERSION: '3.2.0',
+    VERSION: '3.4.0',
     SAVE_KEY: 'chrono_tavern_save_v1',
     BACKUP_KEY: 'chrono_tavern_save_backup_v1',
     MAX_SAVE_SLOTS: 3,

@@ -57,7 +57,18 @@
       const s = CT.State.get();
       if (node && node.id) s.seenDialogues[node.id] = true;
       if (choice.flag) CT.State.setFlag(choice.flag, true);
-      if (choice.rel) CT.State.adjustRelation(charId, choice.rel);
+      if (choice.rel) {
+        const beforeRel = CT.State.getRelation(charId);
+        CT.State.adjustRelation(charId, choice.rel);
+        const afterRel = CT.State.getRelation(charId);
+        if (afterRel !== beforeRel && CT.UI && CT.UI.toast) {
+          const chObj = CT.DATA.getCharacter(charId);
+          const cname = chObj ? CT.i18n.pick(chObj) : charId;
+          CT.UI.toast(CT.i18n.getLang() === 'en'
+            ? `Relation shifted with ${cname}`
+            : `تغير علاقة: تحدّثتَ مع ${cname}`);
+        }
+      }
       if (choice.align) CT.State.addAlignment(choice.align, 3);
       if (choice.fact) {
         CT.State.addFact(choice.fact.id, choice.fact.ar, choice.fact.en);

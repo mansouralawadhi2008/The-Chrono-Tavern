@@ -70,7 +70,14 @@
       if (el('pulseBarFill')) el('pulseBarFill').style.width = `${pulsePct}%`;
       if (el('pulseText')) el('pulseText').textContent = `${Math.round(pl.pulse)}/${pl.maxPulse}`;
       if (el('shardsText')) el('shardsText').textContent = `${s.currencies.shards}`;
-      if (el('mapNameText')) el('mapNameText').textContent = CT.i18n.pick(map);
+      if (el('mapNameText')) {
+        let label = CT.i18n.pick(map);
+        if (map.id === 'tavern' && CT.DATA.getCurrentTavernMood) {
+          const mood = CT.DATA.getCurrentTavernMood(s);
+          label += ` • ${mood.icon}`;
+        }
+        el('mapNameText').textContent = label;
+      }
       if (el('chapterBadge')) el('chapterBadge').textContent = `${CT.i18n.t('chapterLabel')} ${s.chapter}`;
 
       // Update equipped card buttons
@@ -85,7 +92,9 @@
           btn.disabled = true;
         } else {
           btn.disabled = cds[idx] > 0 || pl.pulse < card.cost;
-          btn.textContent = cds[idx] > 0 ? `${Math.ceil(cds[idx])}s` : card.icon;
+          btn.innerHTML = cds[idx] > 0
+            ? `${Math.ceil(cds[idx])}s`
+            : `${card.icon}<span class="card-cost-badge">${card.cost}</span>`;
           btn.title = `${CT.i18n.pick(card)} (${card.cost})`;
         }
       });
@@ -96,7 +105,7 @@
       if (qtWrap) {
         const firstId = s.quests.active && s.quests.active[0];
         const q = firstId ? CT.DATA.getQuest(firstId) : null;
-        if (q && s.started) {
+        if (q && s.started && s.settings.showQuestTracker !== false) {
           qtWrap.classList.remove('hidden');
           const prog = s.quests.progress[q.id] || 0;
           el('qtBadge').textContent = q.id;
@@ -130,7 +139,9 @@
 
       const rel = relLabel(CT.State.getRelation(charId));
       el('dlgSpeaker').textContent = CT.i18n.pick(char);
-      el('dlgRole').textContent = CT.i18n.getLang() === 'en' ? char.roleEn : char.roleAr;
+      const locSt = CT.DATA.getCharacterLocalState ? CT.DATA.getCharacterLocalState(charId, CT.State.get()) : null;
+      const roleStr = CT.i18n.getLang() === 'en' ? char.roleEn : char.roleAr;
+      el('dlgRole').textContent = locSt ? `${roleStr} • ${CT.i18n.pick(locSt)}` : roleStr;
       const relEl = el('dlgRelBadge');
       relEl.textContent = rel.text;
       relEl.style.background = rel.color;
@@ -158,6 +169,20 @@
         chBox.appendChild(b);
       });
 
+      if (CT.i18n.getLang() === 'en' && typeof window !== 'undefined' && 'speechSynthesis' in window && CT.State.get().settings.sfx) {
+        const vbEn = document.createElement('button');
+        vbEn.className = 'btn-muted';
+        vbEn.textContent = '🔊 Read Aloud (EN)';
+        vbEn.onclick = () => {
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(node.textEn || '');
+            u.lang = 'en-US';
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        };
+        chBox.appendChild(vbEn);
+      }
       if (CT.Audio && CT.Audio.voiceIndex && CT.Audio.voiceIndex[node.id] && CT.i18n.getLang() !== 'en') {
         const vb = document.createElement('button');
         vb.className = 'btn-muted';
@@ -558,6 +583,7 @@
           <label><input type="checkbox" id="setSfx" ${s.settings.sfx ? 'checked' : ''}> ${CT.i18n.t('sfxToggle')}</label>
           <label><input type="checkbox" id="setShake" ${s.settings.shake ? 'checked' : ''}> ${CT.i18n.t('shakeToggle')}</label>
           <label><input type="checkbox" id="setFlash" ${s.settings.reducedFlashes ? 'checked' : ''}> ${CT.i18n.t('flashToggle')}</label>
+          <label><input type="checkbox" id="setTracker" ${s.settings.showQuestTracker !== false ? 'checked' : ''}> ${lang === 'en' ? 'Show Quest Tracker' : 'إظهار مؤشر المهمة'}</label>
           <label>${CT.i18n.t('textSize')}
             <select id="setTextSize">
               <option value="sm" ${s.settings.textSize === 'sm' ? 'selected' : ''}>Small</option>
@@ -568,6 +594,7 @@
           <div class="nb-actions">
             <button id="btnSaveNow" class="btn-primary">${CT.i18n.t('save')}</button>
             <button id="btnLoadNow" class="btn-gold">${CT.i18n.t('load')}</button>
+            <button id="btnResetHints" class="btn-muted">${CT.i18n.t('resetHints')}</button>
           </div>
         `;
         body.appendChild(wrap);
@@ -576,7 +603,12 @@
         el('setSfx').onchange = (e) => { s.settings.sfx = e.target.checked; CT.Save.save(); };
         el('setShake').onchange = (e) => { s.settings.shake = e.target.checked; CT.Save.save(); };
         el('setFlash').onchange = (e) => { s.settings.reducedFlashes = e.target.checked; CT.Save.save(); };
+        el('setTracker').onchange = (e) => { s.settings.showQuestTracker = e.target.checked; this.updateHUD(); CT.Save.save(); };
         el('setTextSize').onchange = (e) => { s.settings.textSize = e.target.value; this.refreshStaticTexts(); CT.Save.save(); };
+        if (el('btnResetHints')) el('btnResetHints').onclick = () => {
+          if (CT.Hints) CT.Hints.reset();
+          this.toast(lang === 'en' ? 'Guidance hints reset.' : 'أُعيد تفعيل الإرشادات المتدرّجة.');
+        };
         el('btnSaveNow').onclick = () => {
           const r = CT.Save.save();
           if (CT.Audio) CT.Audio.playSfx('save');

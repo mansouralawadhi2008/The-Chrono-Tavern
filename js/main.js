@@ -168,6 +168,8 @@
       };
       document.getElementById('hudLangBtn').onclick = toggleLang;
       document.getElementById('titleLangBtn').onclick = toggleLang;
+      const tsBtn = document.getElementById('titleSettingsBtn');
+      if (tsBtn) tsBtn.onclick = () => CT.UI.toggleNotebook('settings');
 
       document.querySelectorAll('.nb-tab-btn').forEach((btn) => {
         btn.onclick = () => CT.UI.renderNotebookTab(btn.getAttribute('data-tab'));
@@ -212,7 +214,7 @@
       if (CT.Input.consumeAction('dash') && pl.dashCooldown <= 0) {
         pl.dashTimer = CT.CONFIG.PLAYER_DASH_TIME;
         pl.dashCooldown = CT.CONFIG.PLAYER_DASH_COOLDOWN;
-        CT.Audio.playSfx('dash');
+        CT.Audio.playSfx('dash'); if (CT.Hints) CT.Hints.markMastered('dash');
         if (CT.Renderer) CT.Renderer.spawnBurst(pl.x, pl.y + 10, '#fde68a', 6);
       }
 
@@ -222,7 +224,7 @@
 
       if (Math.hypot(mv.x, mv.y) > 0.25) {
         stepTimer -= dt;
-        if (stepTimer <= 0) { CT.Audio.playSfx('footstep'); stepTimer = 0.28; }
+        if (stepTimer <= 0) { CT.Audio.playSfx('footstep'); stepTimer = 0.28; if (CT.Hints) CT.Hints.markMastered('move'); }
       }
       if (Math.abs(mv.x) > Math.abs(mv.y) && Math.abs(mv.x) > 0.1) pl.dir = mv.x > 0 ? 'right' : 'left';
       else if (Math.abs(mv.y) > 0.1) pl.dir = mv.y > 0 ? 'down' : 'up';
@@ -233,7 +235,7 @@
       if (!map.walls.some((w) => rectOverlap(pl.x, ny, r, w))) pl.y = Math.max(48, Math.min(492, ny));
 
       // Attack & Summon Cards
-      if (CT.Input.consumeAction('attack')) CT.Combat.playerAttack();
+      if (CT.Input.consumeAction('attack')) { CT.Combat.playerAttack(); if (CT.Hints) CT.Hints.markMastered('attack'); }
       if (CT.Input.consumeAction('card1')) CT.Combat.castCard(0);
       if (CT.Input.consumeAction('card2')) CT.Combat.castCard(1);
 
@@ -242,7 +244,7 @@
       if (CT.Input.consumeAction('interact')) {
         const near = CT.NPCAI.findNearestNPC(pl, npcs, CT.CONFIG.INTERACT_RADIUS);
         if (near) {
-          CT.UI.openDialogue(near.id);
+          CT.UI.openDialogue(near.id); if (CT.Hints) CT.Hints.markMastered('interact');
         } else {
           const nearProp = CT.DATA.findNearestProp ? CT.DATA.findNearestProp(map.id, pl.x, pl.y, 60) : null;
           if (nearProp) {
@@ -293,6 +295,7 @@
         }
       }
 
+      if (CT.Hints) CT.Hints.tick(dt, s);
       CT.Combat.update(dt);
       CT.Renderer.updateEffects(dt);
       CT.UI.updateHUD();

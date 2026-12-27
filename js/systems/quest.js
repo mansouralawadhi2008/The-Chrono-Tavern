@@ -28,7 +28,18 @@
     }
     if (q.advanceChapter && s.chapter < q.advanceChapter) {
       s.chapter = q.advanceChapter;
-      CT.State.addFact(`ch_${q.advanceChapter}`, `تقدّمتَ إلى الفصل ${q.advanceChapter}.`, `Advanced to Chapter ${q.advanceChapter}.`);
+      const chNoteAr = q.advanceChapter === 2 ? 'منطقة مفتوحة: ظهرت علامة في خريطة السوق.'
+        : q.advanceChapter === 3 ? 'منطقة مفتوحة: استقرت بوابة المستقبل.'
+        : q.advanceChapter === 4 ? 'منطقة مفتوحة: القبو جاهز لكشف سر المجلس.'
+        : q.advanceChapter === 5 ? 'نهاية قريبة: تغيرت خريطة النُزل؛ حان اجتماع الضيوف.'
+        : `تقدّمتَ إلى الفصل ${q.advanceChapter}.`;
+      const chNoteEn = q.advanceChapter === 2 ? 'Region Unlocked: Old Market is now open.'
+        : q.advanceChapter === 3 ? 'Region Unlocked: Future Ruins gate stabilized.'
+        : q.advanceChapter === 4 ? 'Region Unlocked: The Basement Rift is open.'
+        : q.advanceChapter === 5 ? 'Finale Near: Guests gather at the Tavern.'
+        : `Advanced to Chapter ${q.advanceChapter}.`;
+      CT.State.addFact(`ch_${q.advanceChapter}`, chNoteAr, chNoteEn);
+      if (CT.UI && CT.UI.toast) CT.UI.toast('✦ ' + (CT.i18n.getLang() === 'en' ? chNoteEn : chNoteAr));
     }
     // Auto-unlock next quest in the same region
     const idx = CT.DATA.QUESTS.findIndex((item) => item.id === q.id);

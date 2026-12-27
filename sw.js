@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chrono-tavern-v3.2.0';
+const CACHE_NAME = 'chrono-tavern-v3.4.0';
 const ASSETS = [
   './',
   './index.html',
@@ -218,6 +218,8 @@ const ASSETS = [
   './js/data/maps.js',
   './js/data/tavernProps.js',
   './js/data/postEnding.js',
+  './js/data/moods.js',
+  './js/data/characterStates.js',
   './js/data/companionLines.js',
   './js/systems/audio.js',
   './js/systems/input.js',
